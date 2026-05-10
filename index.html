@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Milk Tea Empire - Leaderboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4e1d2;
+            font-family: 'VT323', monospace;
+            color: #5d4037;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            background: #fff;
+            border: 4px solid #8d6e63;
+            border-radius: 15px;
+            box-shadow: 10px 10px 0px #8d6e63;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #d84315;
+            text-shadow: 2px 2px #ffab91;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 1.5rem;
+        }
+
+        th {
+            background: #ffccbc;
+            padding: 10px;
+            border: 2px solid #8d6e63;
+        }
+
+        td {
+            padding: 10px;
+            border: 2px solid #8d6e63;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            background: #fafafa;
+            padding: 10px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>MILK TEA EMPIRE DASHBOARD</h1>
+    <div class="container">
+        <h2>TOP 10 CHỦ TIỆM XUẤT SẮC</h2>
+        <table id="leaderboard">
+            <thead>
+                <tr>
+                    <th>Hạng</th>
+                    <th>Chủ Tiệm</th>
+                    <th>Điểm Số</th>
+                    <th>Số Đơn</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="chart-container">
+            <canvas id="bobaChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbzP4W8gWDVfXKiy0QZA1OLD4lujzNJ-wOGVaO5jfbye22s2hL0F50IspQvj8vFcMzhPQg/exec";
+
+        async function fetchData() {
+            const response = await fetch(API_URL);
+            const data = await response.json();
+
+            // 1. Cập nhật bảng
+            const tbody = document.querySelector("#leaderboard tbody");
+            tbody.innerHTML = data.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.name}</td>
+                    <td>${item.score}</td>
+                    <td>${item.orders}</td>
+                </tr>
+            `).join('');
+
+            // 2. Vẽ biểu đồ Chart.js
+            const ctx = document.getElementById('bobaChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(i => i.name),
+                    datasets: [{
+                        label: 'Điểm số uy tín',
+                        data: data.map(i => i.score),
+                        backgroundColor: '#8d6e63',
+                        borderColor: '#5d4037',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    scales: { y: { beginAtZero: true } },
+                    plugins: { legend: { labels: { font: { size: 18, family: 'VT323' } } } }
+                }
+            });
+        }
+        fetchData();
+    </script>
+</body>
+
+</html>
